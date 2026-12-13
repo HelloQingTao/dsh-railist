@@ -115,11 +115,13 @@ describe('package manifest', () => {
     expect(Object.keys(manifest.dependencies).sort()).toEqual(['ajv', 'ajv-formats'])
   })
 
-  it('pins the DSH engine family it was verified against', () => {
-    // 0.3.x is verified too: the shell's rail markup and the three slot names
-    // this plugin binds are unchanged there, so the ceiling moved one minor
-    // line up rather than being dropped.
-    expect(manifest.engines['dsh']).toBe('>=0.2.0-rc.2 <0.4.0-0')
+  it('pins the DSH engine floor it was verified from', () => {
+    // A floor and no ceiling: every release the shell ships is a candidate,
+    // and the four startup probes (`src/client/rail/probe.ts`) degrade the
+    // affected feature honestly if a future shell moves the markup this
+    // plugin reads — so the range does not need to predict it here.
+    expect(manifest.engines['dsh']).toBe('>=0.2.0-rc.2')
+    expect(manifest.engines['dsh']).not.toContain('<')
     expect(manifest.engines['node']).toContain('>=24.0.0')
   })
 
