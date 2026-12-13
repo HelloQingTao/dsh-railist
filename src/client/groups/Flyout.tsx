@@ -7,12 +7,18 @@
  * visible jump), and dismissal driven by capture-phase document listeners.
  *
  * Differences that come from this shell:
- * - the menu drops straight down from the pointer's x (both click and hover open
- *   under the cursor), with a small breathing gap above it, and it never sits
- *   flush on the trigger row — when the pointer is over the row it drops just
- *   below it; it flips horizontally / above at the viewport edges, keeping an
- *   8 px margin. With no pointer (a keyboard press) it hangs from the row's
- *   bottom-right corner;
+ * - when the sidebar is EXPANDED, the menu drops straight down from the
+ *   pointer's x (both click and hover open under the cursor), with a small
+ *   breathing gap above it, and it never sits flush on the trigger row — when
+ *   the pointer is over the row it drops just below it; it flips horizontally /
+ *   above at the viewport edges, keeping an 8 px margin. With no pointer (a
+ *   keyboard press) it hangs from the row's bottom-right corner;
+ * - when the sidebar is COLLAPSED to the icon rail, the menu instead opens to
+ *   the RIGHT of the rail row, its top edge aligned with the row, so it never
+ *   paints over the rail rows and panels underneath the trigger (the rail is
+ *   only ~24–40 px wide, so a pointer-anchored drop would cover exactly the
+ *   things the user is about to pick from). It still flips left / pulls up at
+ *   the viewport edges;
  * - a member that is hidden or whose contributor is not installed leaves the
  *   menu entirely (README §2.3); the group stays readable in the settings page,
  *   where a missing member is marked as missing.
@@ -32,6 +38,17 @@ const PORTAL_CONTAINER_ATTRIBUTE = 'data-dsh-railist-portal'
 const POINTER_GAP = 10
 /** Free space kept at every viewport edge. */
 const VIEWPORT_MARGIN = 8
+/**
+ * A rail row wider than this is an EXPANDED sidebar row; anything narrower is
+ * the COLLAPSED icon rail.
+ *
+ * Measured live on 0.2.2-rc.3: an expanded row fills the sidebar (≈ 220–270 px),
+ * a collapsed row is a small square (≈ 23–40 px depending on the rail-width
+ * setting). There is no state in between, so one bound separates the two cleanly
+ * without depending on the shell's re-hashed class names or on a toggled
+ * wrapper class.
+ */
+const COLLAPSED_ROW_MAX_WIDTH = 120
 /** Member glyph size inside the flyout; the shell's menu item icon is 14. */
 const MEMBER_GLYPH_SIZE = 14
 
@@ -141,6 +158,29 @@ export function Flyout(props: FlyoutProps): ReactElement {
     // hangs to the bottom-right, with a small breathing gap, and flips left /
     // above at the viewport edges.
     const rect = anchor.getBoundingClientRect()
+
+    // Collapsed icon rail: the row is a small square, so a pointer-anchored drop
+    // would cover the very rows/panels below it. Open to the RIGHT of the rail
+    // instead, top edge aligned with the row (the pointer x/y is ignored here).
+    if (rect.width <= COLLAPSED_ROW_MAX_WIDTH) {
+      let left = rect.right + POINTER_GAP
+      let top = rect.top
+      if (left + width > viewportWidth - VIEWPORT_MARGIN) {
+        // No room beside the rail: mirror to its left, then let clampLow keep
+        // the card on screen (the rail itself is only ~24–40 px wide).
+        left = rect.left - width - POINTER_GAP
+      }
+      if (top + height > viewportHeight - VIEWPORT_MARGIN) {
+        // Keep the top alignment but pull the card up so it stays fully visible.
+        top = viewportHeight - VIEWPORT_MARGIN - height
+      }
+      left = clampLow(left)
+      top = clampLow(top)
+      setPosition(previous =>
+        previous !== null && previous.left === left && previous.top === top ? previous : { left, top })
+      return
+    }
+
     const baseX = point?.x ?? rect.right
     const baseY = point?.y ?? rect.bottom
     // Directly below the pointer: the card's left edge sits on the pointer's x.

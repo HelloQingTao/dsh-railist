@@ -190,7 +190,9 @@ describe('groups flyout — placement', () => {
 
   it('appears directly below the pointer, aligned to its x', () => {
     const harness = createHarness([ALPHA, GROUP])
-    openMenu(harness, { left: 8, top: 100, width: 36, height: 36 }, { clientX: 120, clientY: 200 })
+    // width 258 = an expanded sidebar row (a narrow row is the collapsed rail
+    // and opens beside it instead — covered below).
+    openMenu(harness, { left: 8, top: 100, width: 258, height: 36 }, { clientX: 120, clientY: 200 })
 
     expect(card().style.left).toBe('120px')
     expect(card().style.top).toBe('210px')
@@ -210,17 +212,46 @@ describe('groups flyout — placement', () => {
   it('flips left of the pointer when the card would clip the right edge', () => {
     const harness = createHarness([ALPHA, GROUP])
     // jsdom's viewport is 1024x768; a left edge at 1020 clips the 8px margin.
-    openMenu(harness, { left: 8, top: 100, width: 36, height: 36 }, { clientX: 1020, clientY: 200 })
+    openMenu(harness, { left: 8, top: 100, width: 258, height: 36 }, { clientX: 1020, clientY: 200 })
 
     expect(card().style.left).toBe('1010px')
   })
 
   it('flips above the pointer when the card would clip the bottom edge', () => {
     const harness = createHarness([ALPHA, GROUP])
-    openMenu(harness, { left: 8, top: 100, width: 36, height: 36 }, { clientX: 120, clientY: 765 })
+    openMenu(harness, { left: 8, top: 100, width: 258, height: 36 }, { clientX: 120, clientY: 765 })
 
     expect(card().style.top).toBe('755px')
     expect(card().style.left).toBe('120px')
+  })
+
+  it('opens to the right of a collapsed rail row, aligned to its top', () => {
+    const harness = createHarness([ALPHA, GROUP])
+    // Collapsed icon rail: a 23x24 square at (7, 79). The card must clear the
+    // rail (right edge 30 + 10 gap) and line up with the row's top, instead of
+    // dropping over the rail rows and panels underneath.
+    openMenu(harness, { left: 7, top: 79, width: 23, height: 24 }, { clientX: 18, clientY: 90 })
+
+    expect(card().style.left).toBe('40px')
+    expect(card().style.top).toBe('79px')
+  })
+
+  it('ignores the pointer when the rail is collapsed', () => {
+    const harness = createHarness([ALPHA, GROUP])
+    openMenu(harness, { left: 7, top: 79, width: 23, height: 24 }, { clientX: 2, clientY: 700 })
+
+    expect(card().style.left).toBe('40px')
+    expect(card().style.top).toBe('79px')
+  })
+
+  it('flips to the left of a collapsed rail row with no room on the right', () => {
+    const harness = createHarness([ALPHA, GROUP])
+    // The rail sits 1px from the right edge (right = 1023), so the card mirrors
+    // to the row's left: 1000 - 0 card width - 10 gap.
+    openMenu(harness, { left: 1000, top: 79, width: 23, height: 24 }, { clientX: 1010, clientY: 90 })
+
+    expect(card().style.left).toBe('990px')
+    expect(card().style.top).toBe('79px')
   })
 })
 
