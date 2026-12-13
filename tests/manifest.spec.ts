@@ -116,7 +116,10 @@ describe('package manifest', () => {
   })
 
   it('pins the DSH engine family it was verified against', () => {
-    expect(manifest.engines['dsh']).toBe('>=0.2.0-rc.2 <0.3.0-0')
+    // 0.3.x is verified too: the shell's rail markup and the three slot names
+    // this plugin binds are unchanged there, so the ceiling moved one minor
+    // line up rather than being dropped.
+    expect(manifest.engines['dsh']).toBe('>=0.2.0-rc.2 <0.4.0-0')
     expect(manifest.engines['node']).toContain('>=24.0.0')
   })
 

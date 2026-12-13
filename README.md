@@ -46,7 +46,7 @@ dsh plugin --profile web remove dsh-railist
 
 | Requirement | Version |
 | --- | --- |
-| DSH | `>=0.2.0-rc.2 <0.3.0-0` |
+| DSH | `>=0.2.0-rc.2 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Profile | `web` |
 | Platform | Windows / macOS / Linux desktop |
@@ -103,7 +103,7 @@ dsh plugin --profile web remove dsh-railist
 
 | 要求 | 版本 |
 | --- | --- |
-| DSH | `>=0.2.0-rc.2 <0.3.0-0` |
+| DSH | `>=0.2.0-rc.2 <0.4.0-0` |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Profile | `web` |
 | 平台 | Windows / macOS / Linux 桌面端 |
